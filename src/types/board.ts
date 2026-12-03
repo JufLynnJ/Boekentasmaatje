@@ -77,4 +77,5 @@ export interface BoardState {
   customItems: BoardItem[];
   vllNumber?: string;
   vergeetNietMinimized?: boolean;
+  showAstronaut?: boolean;
 }

@@ -9,6 +9,7 @@ export const EMPTY_BOARD_STATE: BoardState = {
   customItems: [],
   vllNumber: '1',
   vergeetNietMinimized: false,
+  showAstronaut: true,
 };
 
 function encodeBase64Url(str: string): string {
@@ -55,8 +56,16 @@ function sanitizeState(raw: unknown): BoardState | null {
       ? candidate.vllNumber.trim().slice(0, 6)
       : '1';
   const vergeetNietMinimized = Boolean(candidate.vergeetNietMinimized);
+  const showAstronaut = candidate.showAstronaut !== false;
 
-  return { boekentasIds, vergeetNietIds, customItems, vllNumber, vergeetNietMinimized };
+  return {
+    boekentasIds,
+    vergeetNietIds,
+    customItems,
+    vllNumber,
+    vergeetNietMinimized,
+    showAstronaut,
+  };
 }
 
 export function loadInitialBoardState(): BoardState {
@@ -98,7 +107,8 @@ export function saveBoardState(state: BoardState): string {
     state.vergeetNietIds.length > 0 ||
     state.customItems.length > 0 ||
     (state.vllNumber && state.vllNumber !== '1') ||
-    Boolean(state.vergeetNietMinimized);
+    Boolean(state.vergeetNietMinimized) ||
+    state.showAstronaut === false;
 
   const url = new URL(window.location.href);
   if (hasContent) {

@@ -14,6 +14,7 @@ import {
   Share2,
   Star,
 } from 'lucide-react';
+import { AstronautReader } from './components/AstronautReader';
 import { BookCoverSvg, BOOK_COVER_ICONS } from './components/BookCoverSvg';
 import { CustomItemModal } from './components/CustomItemModal';
 import { ItemCard } from './components/ItemCard';
@@ -305,6 +306,13 @@ export default function App() {
     }));
   }, []);
 
+  const handleToggleAstronaut = useCallback(() => {
+    setBoardState((prev) => ({
+      ...prev,
+      showAstronaut: prev.showAstronaut === false,
+    }));
+  }, []);
+
   const handleLoadExample = useCallback(() => {
     setBoardState((prev) => ({
       ...prev,
@@ -425,6 +433,7 @@ export default function App() {
   const totalSelectedCount = boekentasItems.length + vergeetNietItems.length;
   const vllNumber = boardState.vllNumber || '1';
   const vergeetNietMinimized = Boolean(boardState.vergeetNietMinimized);
+  const showAstronaut = boardState.showAstronaut !== false;
   const isAdmin =
     currentUser?.email === 'juf.lynn.janssens@gmail.com' && currentUser?.emailVerified;
 
@@ -590,6 +599,32 @@ export default function App() {
             >
               Sluiten
             </button>
+          </div>
+        )}
+
+        {/* Optional Clickable Astronaut Read-Aloud Strip */}
+        {(showAstronaut || !presentationMode) && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            {showAstronaut ? (
+              <AstronautReader
+                boekentasItems={boekentasItems}
+                vergeetNietItems={vergeetNietItems}
+                vllNumber={vllNumber}
+                presentationMode={presentationMode}
+              />
+            ) : (
+              <div />
+            )}
+
+            {!presentationMode && (
+              <button
+                type="button"
+                onClick={handleToggleAstronaut}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-indigo-300 hover:text-indigo-800 whitespace-nowrap"
+              >
+                {showAstronaut ? 'Astronaut verbergen (optioneel)' : 'Astronaut tonen (voorlezen)'}
+              </button>
+            )}
           </div>
         )}
 

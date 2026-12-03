@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'juf.lynn.janssens@gmail.com'
+      );
+    }
+
+    function isValidSharedMaterial(data, materialId) {
+      return data.keys().hasAll([
+          'id', 'label', 'subtitle', 'category', 'icon', 'accent',
+          'coverImage', 'authorUid', 'authorName', 'isShared', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'label', 'subtitle', 'category', 'icon', 'accent',
+          'coverImage', 'authorUid', 'authorName', 'isShared', 'createdAt'
+        ])
+        && data.id is string
+        && data.id == materialId
+        && isValidId(data.id)
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 50
+        && data.subtitle is string
+        && data.subtitle.size() <= 40
+        && data.category is string
+        && data.category in ['schoolwerk', 'boeken', 'kledij_weer', 'extra']
+        && data.icon is string
+        && data.icon.size() >= 1
+        && data.icon.size() <= 32
+        && data.icon.matches('^[a-z0-9_]+$')
+        && data.accent is string
+        && data.accent in ['blue', 'amber', 'emerald', 'rose', 'indigo', 'teal', 'orange', 'slate']
+        && data.coverImage is string
+        && data.coverImage.size() <= 150000
+        && (
+          data.coverImage.size() == 0 ||
+          data.coverImage.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        )
+        && data.authorUid is string
+        && data.authorUid.size() >= 1
+        && data.authorUid.size() <= 128
+        && data.authorName is string
+        && data.authorName.size() >= 1
+        && data.authorName.size() <= 60
+        && data.isShared is bool
+        && data.isShared == true
+        && data.createdAt is timestamp;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /shared_materials/{materialId} {
+      // Publicly readable universal classroom materials (zero PII)
+      allow get: if isValidId(materialId) && existing().isShared == true;
+      allow list: if existing().isShared == true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(materialId)
+        && isValidSharedMaterial(incoming(), materialId)
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(materialId)
+        && isValidSharedMaterial(incoming(), materialId)
+        && (existing().authorUid == request.auth.uid || isAdmin())
+        && incoming().authorUid == existing().authorUid
+        && incoming().authorName == existing().authorName
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'label', 'subtitle', 'category', 'icon', 'accent', 'coverImage'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(materialId)
+        && (existing().authorUid == request.auth.uid || isAdmin());
+    }
+  }
+}

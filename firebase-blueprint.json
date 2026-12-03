@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "SharedMaterial": {
+      "title": "SharedMaterial",
+      "description": "A custom classroom material card uploaded and shared by a teacher for universal use on Boekentasmaatje.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique material identifier matching the document ID."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Display title of the classroom item."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Short optional helper label."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["schoolwerk", "boeken", "kledij_weer", "extra"],
+          "description": "Material category tab."
+        },
+        "icon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Fallback SVG illustration key."
+        },
+        "accent": {
+          "type": "string",
+          "enum": ["blue", "amber", "emerald", "rose", "indigo", "teal", "orange", "slate"],
+          "description": "Card color theme."
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 150000,
+          "description": "Optional compressed JPEG/WebP/PNG data URL of the uploaded cover photo."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the teacher who shared this item."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "First name or display label of the sharing teacher (non-PII)."
+        },
+        "isShared": {
+          "type": "boolean",
+          "description": "Must be true for universal shared materials."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the material was created."
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "subtitle",
+        "category",
+        "icon",
+        "accent",
+        "coverImage",
+        "authorUid",
+        "authorName",
+        "isShared",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admin marker document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/shared_materials/{materialId}": {
+      "schema": { "$ref": "#/entities/SharedMaterial" },
+      "description": "Universal library of teacher-contributed classroom materials visible to everyone using the URL."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator lookup collection."
+    }
+  }
+}

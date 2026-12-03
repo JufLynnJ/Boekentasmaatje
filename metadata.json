@@ -1,0 +1,6 @@
+{
+  "name": "Boekentasbord — Klasplanner",
+  "description": "Visueel sleepbord voor de leerkracht om aan te duiden wat er vandaag in de boekentas moet en wat de leerlingen niet mogen vergeten.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
